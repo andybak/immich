@@ -66,6 +66,12 @@ class OrtGraph:
         self.lock = global_lock if spec.provider == "nv_tensorrt_rtx" else nullcontext()
         with self.lock:
             self._session = spec.session(graph)
+        self._arena_options = None
+        if spec.provider == "CUDAExecutionProvider":
+            self._arena_options = ort.RunOptions()
+            self._arena_options.add_run_config_entry(
+                "memory.enable_memory_arena_shrinkage", f"gpu:{settings.device_id}"
+            )
         image = self._session.get_inputs()[0]
         # whether the graph scales and shifts the image itself, so the host hands over raw pixels
         self.normalizes_input = image.type == "tensor(uint8)"
@@ -98,6 +104,8 @@ class OrtGraph:
         self, output_names: list[str] | None, input_feed: ModelInput, run_options: Any = None
     ) -> list[NDArray[Any]]:
         with self.lock:
+            if run_options is None:
+                run_options = self._arena_options
             outputs: list[NDArray[Any]] = self._session.run(output_names, input_feed, run_options)
         return outputs
 
