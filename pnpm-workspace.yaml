@@ -45,6 +45,9 @@ packageExtensions:
   '@photo-sphere-viewer/equirectangular-video-adapter':
     dependencies:
       three: '*'
+  '@photo-sphere-viewer/gyroscope-plugin':
+    dependencies:
+      three: '*'
   '@photo-sphere-viewer/video-plugin':
     dependencies:
       three: '*'
