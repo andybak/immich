@@ -495,21 +495,6 @@ importers:
         specifier: ^4.20.6
         version: 4.23.15
 
-  packages/photo-sphere-viewer-angle-plugin:
-    devDependencies:
-      '@photo-sphere-viewer/core':
-        specifier: ^5.14.0
-        version: 5.15.1
-      '@types/node':
-        specifier: ^26.6.12
-        version: 26.6.12
-      '@types/three':
-        specifier: ^0.185.0
-        version: 0.185.4
-      typescript:
-        specifier: ^7.0.0
-        version: 7.1.2
-
   packages/plugin-core:
     devDependencies:
       '@extism/js-pdk':
@@ -1072,8 +1057,8 @@ importers:
         specifier: ^4.19.0
         version: 4.19.5(react@19.3.1)
       photo-sphere-viewer-angle-plugin:
-        specifier: workspace:*
-        version: link:../packages/photo-sphere-viewer-angle-plugin
+        specifier: github:andybak/photo-sphere-viewer-angle-plugin
+        version: https://codeload.github.com/andybak/photo-sphere-viewer-angle-plugin/tar.gz/0803b77dc31b05058fb1a3b500d9b4db5d45c27a(@photo-sphere-viewer/core@5.15.1)
       pmtiles:
         specifier: ^4.3.0
         version: 4.5.0
@@ -10781,6 +10766,12 @@ packages:
 
   pgpass@1.0.5:
     resolution: {integrity: sha512-FdW9r/jQZhSeohs1Z3sI1yxFQNFvMcnmfuj4WBMUTxOrAyLMaTcE1aAMBiTlbMNaXvBCQuVi0R7hd8udDSP7ug==}
+
+  photo-sphere-viewer-angle-plugin@https://codeload.github.com/andybak/photo-sphere-viewer-angle-plugin/tar.gz/0803b77dc31b05058fb1a3b500d9b4db5d45c27a:
+    resolution: {gitHosted: true, integrity: sha512-J5M9T9+Z8Qub+LtaYPlI1XDosm6c5MVhtW1k4SM+gcHmVLX/UQXVuEbFPJ1zw/+07NQ5GDp42RL1I7BVEYLHZg==, tarball: https://codeload.github.com/andybak/photo-sphere-viewer-angle-plugin/tar.gz/0803b77dc31b05058fb1a3b500d9b4db5d45c27a}
+    version: 0.1.0
+    peerDependencies:
+      '@photo-sphere-viewer/core': ^5.14.0
 
   picocolors@1.1.1:
     resolution: {integrity: sha512-xceH2snhtb5M9liqDsmEw56le376mTZkEX/jEb/RxNFyegNul7eNslCXP9FDj/Lcu0X8KEyMceP2ntpaHrDEVA==}
@@ -25207,6 +25198,10 @@ snapshots:
   pgpass@1.0.5:
     dependencies:
       split2: 4.2.0
+
+  photo-sphere-viewer-angle-plugin@https://codeload.github.com/andybak/photo-sphere-viewer-angle-plugin/tar.gz/0803b77dc31b05058fb1a3b500d9b4db5d45c27a(@photo-sphere-viewer/core@5.15.1):
+    dependencies:
+      '@photo-sphere-viewer/core': 5.15.1
 
   picocolors@1.1.1: {}
 
