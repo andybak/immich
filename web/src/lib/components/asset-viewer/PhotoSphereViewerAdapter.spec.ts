@@ -99,3 +99,33 @@ test('plays the sound of a Cardboard Camera photo', async () => {
   (button.element() as HTMLElement).click();
   expect(play).toHaveBeenCalledOnce();
 });
+
+const getStrip = () => {
+  const canvas = document.createElement('canvas');
+  canvas.width = 600;
+  canvas.height = 200;
+  canvas.getContext('2d')!.fillRect(0, 0, canvas.width, canvas.height);
+  return canvas.toDataURL('image/jpeg');
+};
+
+test('estimates the angle of an image without panorama metadata and lets the user change it', async () => {
+  await render(PhotoSphereViewerAdapter, { panorama: getStrip(), originalPanorama: getStrip(), estimateAngle: true });
+  const slider = page.getByRole('slider', { name: 'panorama_angle' });
+  await expect.element(slider).toHaveValue('186');
+  await expect.element(page.getByText('186°')).toBeInTheDocument();
+
+  const element = slider.element() as HTMLInputElement;
+  element.value = '240';
+  element.dispatchEvent(new Event('input'));
+  await expect.element(page.getByText('240°')).toBeInTheDocument();
+
+  element.dispatchEvent(new Event('dblclick', { bubbles: true }));
+  await expect.element(page.getByText('186°')).toBeInTheDocument();
+});
+
+test('does not show the angle of a regular panorama', async () => {
+  const { container } = await render(PhotoSphereViewerAdapter, { panorama: getPanorama() });
+  await expect.poll(() => container.querySelector('canvas')).not.toBeNull();
+
+  await expect.element(page.getByRole('slider', { name: 'panorama_angle' })).not.toBeInTheDocument();
+});

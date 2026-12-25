@@ -101,6 +101,8 @@
     <ActionButton action={Actions.ZoomOut} />
     <ActionButton action={Actions.PlayMotionPhoto} />
     <ActionButton action={Actions.StopMotionPhoto} />
+    <ActionButton action={Actions.ViewAsPanorama} />
+    <ActionButton action={Actions.ViewAsPhoto} />
     <ActionButton action={Actions.Copy} />
     <ActionButton action={Actions.SharedLinkDownload} />
     <ActionButton action={Actions.Info} />
