@@ -416,6 +416,9 @@
     if (assetViewerManager.isShowEditor && editManager.selectedTool?.type === EditToolType.Transform) {
       return 'CropArea';
     }
+    if (assetViewerManager.panoramaAssetId === asset.id) {
+      return 'ImagePanaramaViewer';
+    }
     return 'PhotoViewer';
   });
 
@@ -542,7 +545,7 @@
         playOriginalVideo={isPlayingOriginalVideo}
       />
     {:else if viewerKind === 'ImagePanaramaViewer'}
-      <ImagePanoramaViewer {asset} {ocrData} />
+      <ImagePanoramaViewer {asset} {ocrData} estimateAngle={assetViewerManager.panoramaAssetId === asset.id} />
     {:else if viewerKind === 'CropArea'}
       <CropArea {asset} />
     {:else if viewerKind === 'PhotoViewer'}

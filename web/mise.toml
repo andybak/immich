@@ -1,5 +1,5 @@
 [tasks.install]
-run = "pnpm install --filter immich-web --frozen-lockfile"
+run = "pnpm install --filter immich-web --filter photo-sphere-viewer-angle-plugin --frozen-lockfile"
 
 [tasks.build]
 run = "pnpm run build"

@@ -73,8 +73,9 @@ RUN --mount=type=cache,id=pnpm,target=/buildcache/pnpm-store \
 
 FROM sdk AS web
 
+COPY ./packages/photo-sphere-viewer-angle-plugin ./packages/photo-sphere-viewer-angle-plugin/
 COPY ./web/package.json ./web/package.json
-RUN --mount=type=cache,id=pnpm,target=/buildcache/pnpm-store pnpm --filter immich-web install --frozen-lockfile
+RUN --mount=type=cache,id=pnpm,target=/buildcache/pnpm-store pnpm --filter immich-web --filter photo-sphere-viewer-angle-plugin install --frozen-lockfile
 
 COPY ./i18n ./i18n/
 COPY ./web ./web/

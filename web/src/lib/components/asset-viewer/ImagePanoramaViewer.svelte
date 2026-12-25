@@ -9,9 +9,11 @@
   type Props = {
     asset: AssetResponseDto;
     ocrData: AssetOcrResponseDto[];
+    /** Work out the position on the sphere, for images without panorama metadata. */
+    estimateAngle?: boolean;
   };
 
-  let { asset, ocrData }: Props = $props();
+  let { asset, ocrData, estimateAngle = false }: Props = $props();
 
   const assetId = $derived(asset.id);
 
@@ -25,7 +27,12 @@
   {#await Promise.all([loadAssetData(assetId), import('./PhotoSphereViewerAdapter.svelte')])}
     <LoadingSpinner />
   {:then [data, { default: PhotoSphereViewer }]}
-    <PhotoSphereViewer panorama={data} originalPanorama={getAssetUrl({ asset, forceOriginal: true })} {ocrData} />
+    <PhotoSphereViewer
+      panorama={data}
+      originalPanorama={getAssetUrl({ asset, forceOriginal: true })}
+      {ocrData}
+      {estimateAngle}
+    />
   {:catch}
     {$t('errors.failed_to_load_asset')}
   {/await}

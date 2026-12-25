@@ -73,6 +73,8 @@ import {
   mdiMapMarkerMultipleOutline,
   mdiMotionPauseOutline,
   mdiMotionPlayOutline,
+  mdiPanoramaHorizontalOutline,
+  mdiPanoramaVariantOutline,
   mdiPlus,
   mdiPresentationPlay,
   mdiShareVariantOutline,
@@ -82,6 +84,7 @@ import {
   mdiTune,
 } from '@mdi/js';
 import { DateTime } from 'luxon';
+import { isPanoramaShape } from 'photo-sphere-viewer-angle-plugin/estimate';
 import { type MessageFormatter } from 'svelte-i18n';
 import { get } from 'svelte/store';
 
@@ -309,6 +312,36 @@ export const getAssetActions = (
     $if: () => !!asset.livePhotoVideoId && assetViewerManager.isPlayingMotionPhoto,
     onAction: () => {
       assetViewerManager.isPlayingMotionPhoto = false;
+    },
+  };
+
+  const canViewAsPanorama =
+    asset.type === AssetTypeEnum.Image &&
+    !asset.isEdited &&
+    !asset.exifInfo?.projectionType &&
+    isPanoramaShape(
+      {
+        width: asset.width ?? asset.exifInfo?.exifImageWidth ?? 0,
+        height: asset.height ?? asset.exifInfo?.exifImageHeight ?? 0,
+      },
+      asset.exifInfo?.model,
+    );
+
+  const ViewAsPanorama: ActionItem = {
+    title: $t('view_as_panorama'),
+    icon: mdiPanoramaVariantOutline,
+    $if: () => canViewAsPanorama && assetViewerManager.panoramaAssetId !== asset.id,
+    onAction: () => {
+      assetViewerManager.panoramaAssetId = asset.id;
+    },
+  };
+
+  const ViewAsPhoto: ActionItem = {
+    title: $t('view_as_photo'),
+    icon: mdiPanoramaHorizontalOutline,
+    $if: () => canViewAsPanorama && assetViewerManager.panoramaAssetId === asset.id,
+    onAction: () => {
+      assetViewerManager.panoramaAssetId = undefined;
     },
   };
 
@@ -540,6 +573,8 @@ export const getAssetActions = (
     Rate,
     PlayMotionPhoto,
     StopMotionPhoto,
+    ViewAsPanorama,
+    ViewAsPhoto,
     PlaySlideshow,
     AddToAlbum,
     RemoveFromAlbum,

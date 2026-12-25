@@ -27,6 +27,7 @@
   import { SettingsPlugin } from '@photo-sphere-viewer/settings-plugin';
   import '@photo-sphere-viewer/settings-plugin/index.css';
   import { escape, isNil } from 'lodash-es';
+  import { AngleChangedEvent, AnglePlugin } from 'photo-sphere-viewer-angle-plugin';
   import { onDestroy, onMount } from 'svelte';
   import { t } from 'svelte-i18n';
 
@@ -56,6 +57,7 @@
     plugins?: (PluginConstructor | [PluginConstructor, unknown])[];
     navbar?: boolean;
     ocrData?: AssetOcrResponseDto[];
+    estimateAngle?: boolean;
   };
 
   let {
@@ -65,6 +67,7 @@
     plugins = [],
     navbar = false,
     ocrData = [],
+    estimateAngle = false,
   }: Props = $props();
 
   let container: HTMLDivElement | undefined = $state();
@@ -303,6 +306,13 @@
         GyroscopePlugin,
         MarkersPlugin,
         SettingsPlugin,
+        ...(estimateAngle
+          ? [
+              AnglePlugin.withConfig({
+                metadataUrl: typeof originalPanorama === 'string' ? originalPanorama : undefined,
+              }),
+            ]
+          : []),
         [
           ResolutionPlugin,
           {
@@ -332,12 +342,16 @@
       touchmoveTwoFingers: false,
       mousewheelCtrlKey: false,
       navbar,
+      lang: { angle: $t('panorama_angle') },
       minFov: 15,
       maxFov: 90,
       zoomSpeed: 0.5,
       fisheye: false,
     });
     if (!navbar) {
+      if (estimateAngle) {
+        addNavbarButton('angle');
+      }
       void addGyroscopeButton();
       void addXrButton();
       void addCardboardFeatures();
@@ -360,6 +374,9 @@
 
     const onReadyHandler = () => updateOcrBoxes(ocrManager.showOverlay, false);
     const updateHandler = () => updateOcrBoxes(ocrManager.showOverlay, true);
+    if (estimateAngle) {
+      viewer.getPlugin<AnglePlugin>(AnglePlugin).addEventListener(AngleChangedEvent.type, onReadyHandler);
+    }
     viewer.addEventListener(events.ReadyEvent.type, onReadyHandler);
     viewer.addEventListener(events.PositionUpdatedEvent.type, updateHandler);
     viewer.addEventListener(events.SizeUpdatedEvent.type, updateHandler);
