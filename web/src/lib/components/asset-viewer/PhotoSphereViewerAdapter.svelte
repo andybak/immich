@@ -3,14 +3,18 @@
   import { assetViewerManager, type Faces } from '#lib/managers/asset-viewer-manager.svelte.ts';
   import { ocrManager } from '#lib/stores/ocr.svelte.ts';
   import { alwaysLoadOriginalFile } from '#lib/stores/preferences.store.ts';
+  import { handleError } from '#lib/utils/handle-error.ts';
   import { calculateBoundingBoxMatrix, getOcrBoundingBoxes, type Point } from '#lib/utils/ocr-utils.ts';
   import type { AssetOcrResponseDto } from '@immich/sdk';
   import { shortcuts } from '@immich/ui';
+  import { mdiVirtualReality } from '@mdi/js';
   import {
     EquirectangularAdapter,
     Viewer,
     events,
     type AdapterConstructor,
+    type NavbarCustomButton,
+    type PanoData,
     type PanoDataProvider,
     type PluginConstructor,
   } from '@photo-sphere-viewer/core';
@@ -23,6 +27,7 @@
   import '@photo-sphere-viewer/settings-plugin/index.css';
   import { escape, isNil } from 'lodash-es';
   import { onDestroy, onMount } from 'svelte';
+  import { t } from 'svelte-i18n';
 
   // Adapted as well as possible from classlist 'border-solid border-white border-3 rounded-lg'
   const FACE_BOX_SVG_STYLE = {
@@ -183,12 +188,64 @@
     return { ...xmpData, poseHeading: 180 };
   };
 
-  /** The gyroscope can only be started by a user gesture, so show a navbar with just that button on devices that have one. */
-  const showGyroscopeButton = async () => {
-    const isSupported = await viewer.getPlugin<GyroscopePlugin>(GyroscopePlugin).isSupported();
-    if (isSupported && !isDestroyed) {
-      viewer.setOption('navbar', ['gyroscope']);
-      viewer.navbar.show();
+  const navbarButtons: (string | NavbarCustomButton)[] = [];
+  const addNavbarButton = (button: string | NavbarCustomButton) => {
+    if (isDestroyed) {
+      return;
+    }
+    navbarButtons.push(button);
+    viewer.setOption('navbar', [...navbarButtons]);
+    viewer.navbar.show();
+  };
+
+  /** The gyroscope can only be started by a user gesture, so show a button on devices that have one. */
+  const addGyroscopeButton = async () => {
+    if (await viewer.getPlugin<GyroscopePlugin>(GyroscopePlugin).isSupported()) {
+      addNavbarButton('gyroscope');
+    }
+  };
+
+  const addXrButton = async () => {
+    // eslint-disable-next-line compat/compat
+    const isSupported = await navigator.xr?.isSessionSupported('immersive-vr').catch(() => false);
+    if (isSupported) {
+      addNavbarButton({
+        id: 'xr',
+        title: $t('view_in_vr'),
+        content: `<svg viewBox="0 0 24 24"><path fill="currentColor" d="${mdiVirtualReality}" /></svg>`,
+        onClick: () => void enterXr(),
+      });
+    }
+  };
+
+  let xrSession: XRSession | undefined;
+  const enterXr = async () => {
+    const panoData = viewer.state.textureData?.panoData as Required<PanoData> | undefined;
+    if (!panoData || xrSession) {
+      return;
+    }
+
+    try {
+      // eslint-disable-next-line compat/compat
+      const session = await navigator.xr!.requestSession('immersive-vr');
+      xrSession = session;
+      session.addEventListener('end', () => (xrSession = undefined));
+      viewer.getPlugin<GyroscopePlugin>(GyroscopePlugin).stop();
+
+      const { textureX } = viewer.dataHelper.sphericalCoordsToTextureCoords({
+        yaw: viewer.getPosition().yaw,
+        pitch: 0,
+      });
+      const { showPanoramaInXr } = await import('#lib/utils/panorama-xr.ts');
+      await showPanoramaInXr({
+        session,
+        panorama: (originalPanorama ?? panorama) as string,
+        panoData,
+        heading: (panoData.croppedX + (textureX ?? panoData.croppedWidth / 2)) / panoData.fullWidth,
+      });
+    } catch (error) {
+      handleError(error, $t('errors.unable_to_view_in_vr'));
+      await xrSession?.end();
     }
   };
 
@@ -240,7 +297,8 @@
       fisheye: false,
     });
     if (!navbar) {
-      void showGyroscopeButton();
+      void addGyroscopeButton();
+      void addXrButton();
     }
     const resolutionPlugin = viewer.getPlugin<ResolutionPlugin>(ResolutionPlugin);
     const zoomHandler = ({ zoomLevel }: events.ZoomUpdatedEvent) => {
@@ -276,6 +334,7 @@
 
   onDestroy(() => {
     isDestroyed = true;
+    void xrSession?.end();
     if (viewer) {
       viewer.destroy();
     }

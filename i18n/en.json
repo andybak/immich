@@ -1156,7 +1156,8 @@
     "unable_to_update_timeline_display_status": "Unable to update timeline display status",
     "unable_to_update_user": "Unable to update user",
     "unable_to_update_workflow": "Unable to update workflow",
-    "unable_to_upload_file": "Unable to upload file"
+    "unable_to_upload_file": "Unable to upload file",
+    "unable_to_view_in_vr": "Unable to view in VR"
   },
   "errors_text": "Errors",
   "exclusion_pattern": "Exclusion pattern",
@@ -2413,6 +2414,7 @@
   "view_details": "View Details",
   "view_group": "View group",
   "view_in_timeline": "View in timeline",
+  "view_in_vr": "View in VR",
   "view_link": "View link",
   "view_more": "View more",
   "view_name": "View",
