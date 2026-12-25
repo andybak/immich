@@ -3,11 +3,12 @@
   import { assetViewerManager, type Faces } from '#lib/managers/asset-viewer-manager.svelte.ts';
   import { ocrManager } from '#lib/stores/ocr.svelte.ts';
   import { alwaysLoadOriginalFile } from '#lib/stores/preferences.store.ts';
+  import { loadCardboardPhoto, type CardboardPhoto } from '#lib/utils/cardboard-photo.ts';
   import { handleError } from '#lib/utils/handle-error.ts';
   import { calculateBoundingBoxMatrix, getOcrBoundingBoxes, type Point } from '#lib/utils/ocr-utils.ts';
   import type { AssetOcrResponseDto } from '@immich/sdk';
   import { shortcuts } from '@immich/ui';
-  import { mdiVirtualReality } from '@mdi/js';
+  import { mdiVirtualReality, mdiVolumeHigh } from '@mdi/js';
   import {
     EquirectangularAdapter,
     Viewer,
@@ -218,6 +219,41 @@
     }
   };
 
+  let cardboardPhoto: CardboardPhoto | undefined;
+  let audio: HTMLAudioElement | undefined;
+  const abortController = new AbortController();
+
+  const addCardboardFeatures = async () => {
+    if (typeof originalPanorama !== 'string') {
+      return;
+    }
+    cardboardPhoto = await loadCardboardPhoto(originalPanorama, abortController.signal).catch(() => undefined);
+    if (!cardboardPhoto?.audio || isDestroyed) {
+      return;
+    }
+
+    audio = new Audio(URL.createObjectURL(cardboardPhoto.audio));
+    audio.loop = true;
+    const updateButton = () => viewer.navbar.getButton('sound', false)?.toggleActive(!audio?.paused);
+    audio.addEventListener('play', updateButton);
+    audio.addEventListener('pause', updateButton);
+    addNavbarButton({
+      id: 'sound',
+      title: $t('play_sound'),
+      content: `<svg viewBox="0 0 24 24"><path fill="currentColor" d="${mdiVolumeHigh}" /></svg>`,
+      onClick: () => void (audio?.paused ? audio.play().catch(() => {}) : audio?.pause()),
+    });
+  };
+
+  const removeCardboardFeatures = () => {
+    abortController.abort();
+    if (audio) {
+      audio.pause();
+      URL.revokeObjectURL(audio.src);
+      audio = undefined;
+    }
+  };
+
   let xrSession: XRSession | undefined;
   const enterXr = async () => {
     const panoData = viewer.state.textureData?.panoData as Required<PanoData> | undefined;
@@ -231,6 +267,10 @@
       xrSession = session;
       session.addEventListener('end', () => (xrSession = undefined));
       viewer.getPlugin<GyroscopePlugin>(GyroscopePlugin).stop();
+      if (audio?.paused) {
+        session.addEventListener('end', () => audio?.pause());
+        void audio.play().catch(() => {});
+      }
 
       const { textureX } = viewer.dataHelper.sphericalCoordsToTextureCoords({
         yaw: viewer.getPosition().yaw,
@@ -241,6 +281,7 @@
         session,
         panorama: (originalPanorama ?? panorama) as string,
         panoData,
+        rightEyePanorama: cardboardPhoto?.rightEye,
         heading: (panoData.croppedX + (textureX ?? panoData.croppedWidth / 2)) / panoData.fullWidth,
       });
     } catch (error) {
@@ -299,6 +340,7 @@
     if (!navbar) {
       void addGyroscopeButton();
       void addXrButton();
+      void addCardboardFeatures();
     }
     const resolutionPlugin = viewer.getPlugin<ResolutionPlugin>(ResolutionPlugin);
     const zoomHandler = ({ zoomLevel }: events.ZoomUpdatedEvent) => {
@@ -335,6 +377,7 @@
   onDestroy(() => {
     isDestroyed = true;
     void xrSession?.end();
+    removeCardboardFeatures();
     if (viewer) {
       viewer.destroy();
     }
