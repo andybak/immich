@@ -1,8 +1,11 @@
 import PhotoSphereViewerAdapter from '#lib/components/asset-viewer/PhotoSphereViewerAdapter.svelte';
+import { loadCardboardPhoto } from '#lib/utils/cardboard-photo.ts';
 import { test } from '#test/unit/fixtures.ts';
 import { afterEach, expect, vi } from 'vitest';
 import { render } from 'vitest-browser-svelte';
 import { page } from 'vitest/browser';
+
+vi.mock('#lib/utils/cardboard-photo.ts', () => ({ loadCardboardPhoto: vi.fn() }));
 
 const getPanorama = () => {
   const canvas = document.createElement('canvas');
@@ -79,4 +82,20 @@ test('does not show the VR button when immersive sessions are not supported', as
   await expect.poll(() => xr.isSessionSupported.mock.settledResults.length).toBe(1);
 
   await expect.element(page.getByTitle('view_in_vr')).not.toBeInTheDocument();
+});
+
+test('plays the sound of a Cardboard Camera photo', async () => {
+  vi.mocked(loadCardboardPhoto).mockResolvedValue({ audio: new Blob(['sound'], { type: 'audio/mp4' }) });
+  const play = vi.spyOn(HTMLMediaElement.prototype, 'play').mockImplementation(function (this: HTMLMediaElement) {
+    this.dispatchEvent(new Event('play'));
+    return Promise.resolve();
+  });
+
+  await render(PhotoSphereViewerAdapter, { panorama: getPanorama(), originalPanorama: getPanorama() });
+  const button = page.getByTitle('play_sound');
+  await expect.element(button).toBeInTheDocument();
+  expect(play).not.toHaveBeenCalled();
+
+  (button.element() as HTMLElement).click();
+  expect(play).toHaveBeenCalledOnce();
 });
