@@ -187,7 +187,7 @@ overrides:
   sharp: ^0.35.3
   tsc-alias: 1.9.12
 
-packageExtensionsChecksum: sha256-W6pFzyf+6QXnV91iA6oob0OGVkergPXDN1afLgoF53k=
+packageExtensionsChecksum: sha256-gJE/Eq5up3tEW/7cRy1bcKco8keXRLcdWPeaDCONjxs=
 
 pnpmfileChecksum: sha256-un98do36L0wZyqsjcLozQ3YUadCAn2yz5bXcBbOuyDA=
 
@@ -987,6 +987,9 @@ importers:
       '@photo-sphere-viewer/equirectangular-video-adapter':
         specifier: ^5.14.0
         version: 5.15.1(@photo-sphere-viewer/core@5.15.1)(@photo-sphere-viewer/video-plugin@5.15.1(@photo-sphere-viewer/core@5.15.1))
+      '@photo-sphere-viewer/gyroscope-plugin':
+        specifier: ^5.14.0
+        version: 5.15.1(@photo-sphere-viewer/core@5.15.1)
       '@photo-sphere-viewer/markers-plugin':
         specifier: ^5.14.0
         version: 5.15.1(@photo-sphere-viewer/core@5.15.1)
@@ -4830,6 +4833,11 @@ packages:
     peerDependencies:
       '@photo-sphere-viewer/core': 5.15.1
       '@photo-sphere-viewer/video-plugin': 5.15.1
+
+  '@photo-sphere-viewer/gyroscope-plugin@5.15.1':
+    resolution: {integrity: sha512-iE+pXa+18cFO8pT4puI+fAH06FF7woEh50+56PiOKJ0pKLvnAOHD27fPpiIBlZ1CNq9otCOd/T2GhATE2QdMkA==}
+    peerDependencies:
+      '@photo-sphere-viewer/core': 5.15.1
 
   '@photo-sphere-viewer/markers-plugin@5.15.1':
     resolution: {integrity: sha512-57WiHy8fcQfwid9x07ADiQJGxzcFxclbR2yIqeggzfPDguwJlCKwX5tj8brTRqwouUiHpkb80QWxHByxt45LcA==}
@@ -18179,6 +18187,11 @@ snapshots:
     dependencies:
       '@photo-sphere-viewer/core': 5.15.1
       '@photo-sphere-viewer/video-plugin': 5.15.1(@photo-sphere-viewer/core@5.15.1)
+      three: 0.185.1
+
+  '@photo-sphere-viewer/gyroscope-plugin@5.15.1(@photo-sphere-viewer/core@5.15.1)':
+    dependencies:
+      '@photo-sphere-viewer/core': 5.15.1
       three: 0.185.1
 
   '@photo-sphere-viewer/markers-plugin@5.15.1(@photo-sphere-viewer/core@5.15.1)':

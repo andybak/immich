@@ -15,6 +15,7 @@
     type PluginConstructor,
   } from '@photo-sphere-viewer/core';
   import '@photo-sphere-viewer/core/index.css';
+  import { GyroscopePlugin } from '@photo-sphere-viewer/gyroscope-plugin';
   import { MarkersPlugin } from '@photo-sphere-viewer/markers-plugin';
   import '@photo-sphere-viewer/markers-plugin/index.css';
   import { ResolutionPlugin } from '@photo-sphere-viewer/resolution-plugin';
@@ -182,6 +183,16 @@
     return { ...xmpData, poseHeading: 180 };
   };
 
+  /** The gyroscope can only be started by a user gesture, so show a navbar with just that button on devices that have one. */
+  const showGyroscopeButton = async () => {
+    const isSupported = await viewer.getPlugin<GyroscopePlugin>(GyroscopePlugin).isSupported();
+    if (isSupported && !isDestroyed) {
+      viewer.setOption('navbar', ['gyroscope']);
+      viewer.navbar.show();
+    }
+  };
+
+  let isDestroyed = false;
   let hasChangedResolution: boolean = false;
   onMount(() => {
     if (!container) {
@@ -191,6 +202,7 @@
     viewer = new Viewer({
       adapter,
       plugins: [
+        GyroscopePlugin,
         MarkersPlugin,
         SettingsPlugin,
         [
@@ -227,6 +239,9 @@
       zoomSpeed: 0.5,
       fisheye: false,
     });
+    if (!navbar) {
+      void showGyroscopeButton();
+    }
     const resolutionPlugin = viewer.getPlugin<ResolutionPlugin>(ResolutionPlugin);
     const zoomHandler = ({ zoomLevel }: events.ZoomUpdatedEvent) => {
       // zoomLevel is 0-100
@@ -260,6 +275,7 @@
   });
 
   onDestroy(() => {
+    isDestroyed = true;
     if (viewer) {
       viewer.destroy();
     }
