@@ -572,6 +572,11 @@ export function searchAssetBuilderLegacy(kysely: Kysely<DB>, options: AssetSearc
     .$if(options.isMotion !== undefined, (qb) =>
       qb.where('asset.livePhotoVideoId', options.isMotion ? 'is not' : 'is', null),
     )
+    .$if(options.isPanorama !== undefined, (qb) =>
+      qb
+        .innerJoin('asset_exif', 'asset.id', 'asset_exif.assetId')
+        .where((eb) => panoramaPredicate(eb, options.isPanorama!)),
+    )
     .$if(!!options.isNotInAlbum && (!options.albumIds || options.albumIds.length === 0), (qb) =>
       qb.where((eb) => eb.not(eb.exists((eb) => eb.selectFrom('album_asset').whereRef('assetId', '=', 'asset.id')))),
     )
@@ -584,6 +589,15 @@ export function searchAssetBuilderLegacy(kysely: Kysely<DB>, options: AssetSearc
 }
 
 type AssetExpressionBuilder = ExpressionBuilder<DB, 'asset' | 'asset_exif'>;
+
+/** Keep in sync with `isPanorama` in `src/utils/asset.util.ts` */
+const panoramaPredicate = (eb: AssetExpressionBuilder, isPanorama: boolean) => {
+  const predicate = eb.or([
+    eb('asset_exif.projectionType', 'is not distinct from', 'EQUIRECTANGULAR'),
+    eb('asset.originalFileName', 'ilike', '%.insp'),
+  ]);
+  return isPanorama ? predicate : eb.not(predicate);
+};
 
 const albumAssets = (eb: AssetExpressionBuilder) =>
   eb.selectFrom('album_asset').whereRef('album_asset.assetId', '=', 'asset.id');
@@ -830,6 +844,7 @@ function exifPredicates(eb: AssetExpressionBuilder, branch: SearchFilterBranch) 
     ...stringPatternPredicates(eb, 'asset_exif.description', branch.description),
     ...comparisonPredicates(eb, 'asset_exif.rating', branch.rating),
     ...comparisonPredicates(eb, 'asset_exif.fileSizeInByte', branch.fileSizeInBytes),
+    ...(branch.isPanorama ? [panoramaPredicate(eb, branch.isPanorama.eq)] : []),
   ];
 }
 

@@ -1,4 +1,7 @@
+import { MediaType } from '#lib/constants.ts';
 import { searchManager } from '#lib/managers/search-manager.svelte.ts';
+import { Route } from '#lib/route.ts';
+import { MockRouter } from '#test/unit/mocks/router.ts';
 
 describe('SearchManager', () => {
   beforeEach(() => {
@@ -31,5 +34,16 @@ describe('SearchManager', () => {
     localStorage.setItem('searchQueryType', 'invalid');
     searchManager.reset();
     expect(searchManager.filter.queryType).toBe('smart');
+  });
+
+  it('restores and submits the panorama filter', async () => {
+    searchManager.setQuery({ isPanorama: true });
+    expect(searchManager.filter.mediaType).toBe(MediaType.Panorama);
+
+    const router = new MockRouter();
+    router.setup();
+    await searchManager.submit();
+    router.teardown();
+    expect(router.url.pathname + router.url.search).toBe(Route.search({ isPanorama: true }));
   });
 });

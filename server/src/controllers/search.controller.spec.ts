@@ -107,6 +107,18 @@ describe(SearchController.name, () => {
       );
     });
 
+    it('should reject an isPanorama as not a boolean', async () => {
+      const { status, body } = await request(ctx.getHttpServer())
+        .post('/search/metadata')
+        .send({ isPanorama: 'immich' });
+      expect(status).toBe(400);
+      expect(body).toEqual(
+        errorDto.validationError([
+          { path: ['isPanorama'], message: 'Invalid input: expected boolean, received string' },
+        ]),
+      );
+    });
+
     it('should reject an isMotion as not a boolean', async () => {
       const { status, body } = await request(ctx.getHttpServer()).post('/search/metadata').send({ isMotion: 'immich' });
       expect(status).toBe(400);
