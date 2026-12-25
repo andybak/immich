@@ -284,6 +284,7 @@ export enum MediaType {
   All = 'all',
   Image = 'image',
   Video = 'video',
+  Panorama = 'panorama',
 }
 
 export enum ProgressBarStatus {

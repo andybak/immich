@@ -133,6 +133,9 @@ export const getSearchMediaTitle = (mediaType: MediaType) => {
     case MediaType.Video: {
       return $t('video');
     }
+    case MediaType.Panorama: {
+      return $t('panorama');
+    }
     default: {
       return;
     }

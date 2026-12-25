@@ -47,6 +47,7 @@ export interface SearchStatusOptions {
   isFavorite?: boolean;
   isMotion?: boolean;
   isOffline?: boolean;
+  isPanorama?: boolean;
   isNotInAlbum?: boolean;
   type?: AssetType;
   status?: AssetStatus;

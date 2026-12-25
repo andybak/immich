@@ -12709,6 +12709,27 @@
           },
           {
             "deprecated": true,
+            "description": "Filter by panorama status",
+            "in": "query",
+            "name": "isPanorama",
+            "required": false,
+            "schema": {
+              "type": "boolean"
+            },
+            "x-immich-history": [
+              {
+                "version": "v4.1.0",
+                "state": "Added"
+              },
+              {
+                "version": "v4.1.0",
+                "state": "Deprecated"
+              }
+            ],
+            "x-immich-state": "Deprecated"
+          },
+          {
+            "deprecated": true,
             "description": "Filter by lens model",
             "in": "query",
             "name": "lensModel",
@@ -26137,6 +26158,22 @@
             ],
             "x-immich-state": "Deprecated"
           },
+          "isPanorama": {
+            "deprecated": true,
+            "description": "Filter by panorama status",
+            "type": "boolean",
+            "x-immich-history": [
+              {
+                "version": "v4.1.0",
+                "state": "Added"
+              },
+              {
+                "version": "v4.1.0",
+                "state": "Deprecated"
+              }
+            ],
+            "x-immich-state": "Deprecated"
+          },
           "lensModel": {
             "deprecated": true,
             "description": "Filter by lens model",
@@ -29209,6 +29246,22 @@
             ],
             "x-immich-state": "Deprecated"
           },
+          "isPanorama": {
+            "deprecated": true,
+            "description": "Filter by panorama status",
+            "type": "boolean",
+            "x-immich-history": [
+              {
+                "version": "v4.1.0",
+                "state": "Added"
+              },
+              {
+                "version": "v4.1.0",
+                "state": "Deprecated"
+              }
+            ],
+            "x-immich-state": "Deprecated"
+          },
           "lensModel": {
             "deprecated": true,
             "description": "Filter by lens model",
@@ -29949,6 +30002,9 @@
           "isOffline": {
             "$ref": "#/components/schemas/BoolFilter"
           },
+          "isPanorama": {
+            "$ref": "#/components/schemas/BoolFilter"
+          },
           "lensModel": {
             "$ref": "#/components/schemas/StringFilterNullable"
           },
@@ -30056,6 +30112,9 @@
             "$ref": "#/components/schemas/BoolFilter"
           },
           "isOffline": {
+            "$ref": "#/components/schemas/BoolFilter"
+          },
+          "isPanorama": {
             "$ref": "#/components/schemas/BoolFilter"
           },
           "lensModel": {
@@ -31498,6 +31557,22 @@
             ],
             "x-immich-state": "Deprecated"
           },
+          "isPanorama": {
+            "deprecated": true,
+            "description": "Filter by panorama status",
+            "type": "boolean",
+            "x-immich-history": [
+              {
+                "version": "v4.1.0",
+                "state": "Added"
+              },
+              {
+                "version": "v4.1.0",
+                "state": "Deprecated"
+              }
+            ],
+            "x-immich-state": "Deprecated"
+          },
           "language": {
             "description": "Search language code",
             "type": "string"
@@ -32280,6 +32355,22 @@
               {
                 "state": "Deprecated",
                 "version": "v3.2.0"
+              }
+            ],
+            "x-immich-state": "Deprecated"
+          },
+          "isPanorama": {
+            "deprecated": true,
+            "description": "Filter by panorama status",
+            "type": "boolean",
+            "x-immich-history": [
+              {
+                "version": "v4.1.0",
+                "state": "Added"
+              },
+              {
+                "version": "v4.1.0",
+                "state": "Deprecated"
               }
             ],
             "x-immich-state": "Deprecated"

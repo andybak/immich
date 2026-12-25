@@ -34,6 +34,13 @@
       >
         {$t('video')}
       </SearchButton>
+      <SearchButton
+        checked
+        active={filteredMedia === MediaType.Panorama}
+        onclick={() => (searchManager.filter.mediaType = MediaType.Panorama)}
+      >
+        {$t('panorama')}
+      </SearchButton>
     </div>
   </fieldset>
 </div>

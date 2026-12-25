@@ -154,6 +154,7 @@
       visibility: $t('in_archive'),
       isFavorite: $t('favorite'),
       isNotInAlbum: $t('not_in_any_album'),
+      isPanorama: $t('panorama'),
       type: $t('media_type'),
       query: $t('context'),
       city: $t('city'),
