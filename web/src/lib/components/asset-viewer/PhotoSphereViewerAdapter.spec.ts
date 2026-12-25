@@ -18,8 +18,15 @@ const stubDeviceOrientation = (requestPermission?: () => Promise<string>) =>
 const gyroscopeButton = page.getByTitle('Gyroscope');
 const clickGyroscopeButton = () => (gyroscopeButton.element() as HTMLElement).click();
 
+const stubXr = (isSupported: boolean) => {
+  const xr = { isSessionSupported: vi.fn().mockResolvedValue(isSupported), requestSession: vi.fn() };
+  Object.defineProperty(navigator, 'xr', { value: xr, configurable: true });
+  return xr;
+};
+
 afterEach(() => {
   vi.unstubAllGlobals();
+  Reflect.deleteProperty(navigator, 'xr');
 });
 
 test('toggles the gyroscope after asking for permission', async () => {
@@ -46,4 +53,30 @@ test('does not show the gyroscope button on devices without a gyroscope', async 
   await expect.poll(() => container.querySelector('canvas')).not.toBeNull();
 
   await expect.element(gyroscopeButton).not.toBeInTheDocument();
+});
+
+test('requests an immersive session from the VR button', async () => {
+  const xr = stubXr(true);
+  xr.requestSession.mockReturnValue(Promise.withResolvers().promise);
+
+  await render(PhotoSphereViewerAdapter, { panorama: getPanorama() });
+  const button = page.getByTitle('view_in_vr');
+  await expect.element(button).toBeInTheDocument();
+  expect(xr.requestSession).not.toHaveBeenCalled();
+
+  await expect
+    .poll(() => {
+      (button.element() as HTMLElement).click();
+      return xr.requestSession.mock.calls;
+    })
+    .toContainEqual(['immersive-vr']);
+});
+
+test('does not show the VR button when immersive sessions are not supported', async () => {
+  const xr = stubXr(false);
+
+  await render(PhotoSphereViewerAdapter, { panorama: getPanorama() });
+  await expect.poll(() => xr.isSessionSupported.mock.settledResults.length).toBe(1);
+
+  await expect.element(page.getByTitle('view_in_vr')).not.toBeInTheDocument();
 });
