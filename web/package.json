@@ -64,7 +64,7 @@
     "luxon": "^3.4.4",
     "maplibre-gl": "^6.9.0",
     "media-chrome": "^4.19.0",
-    "photo-sphere-viewer-angle-plugin": "workspace:*",
+    "photo-sphere-viewer-angle-plugin": "github:andybak/photo-sphere-viewer-angle-plugin",
     "pmtiles": "^4.3.0",
     "qrcode": "^1.5.4",
     "simple-icons": "^16.0.0",

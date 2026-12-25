@@ -30,6 +30,7 @@ allowBuilds:
   core-js-pure: false
   postman-code-generators: false
   unrs-resolver: false
+  'photo-sphere-viewer-angle-plugin@https://codeload.github.com/andybak/photo-sphere-viewer-angle-plugin/tar.gz/0803b77dc31b05058fb1a3b500d9b4db5d45c27a': true
 overrides:
   canvas: 3.2.5
   sharp: ^0.35.3
