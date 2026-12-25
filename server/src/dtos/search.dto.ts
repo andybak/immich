@@ -21,6 +21,12 @@ const DEPRECATED_FLAT_FIELD = {
   deprecated: true,
 };
 
+// flat counterpart of a structured filter, for clients that still use the flat fields
+const FLAT_FIELD_V4_1 = {
+  ...new HistoryBuilder().added('v4.1.0').deprecated('v4.1.0').getExtensions(),
+  deprecated: true,
+};
+
 const BaseSearchSchema = z.object({
   libraryId: z.uuidv4().nullish().describe('Library ID to filter by').meta(DEPRECATED_FLAT_FIELD),
   type: AssetTypeSchema.optional().meta(DEPRECATED_FLAT_FIELD),
@@ -28,6 +34,7 @@ const BaseSearchSchema = z.object({
   isFavorite: z.boolean().optional().describe('Filter by favorite status').meta(DEPRECATED_FLAT_FIELD),
   isMotion: z.boolean().optional().describe('Filter by motion photo status').meta(DEPRECATED_FLAT_FIELD),
   isOffline: z.boolean().optional().describe('Filter by offline status').meta(DEPRECATED_FLAT_FIELD),
+  isPanorama: z.boolean().optional().describe('Filter by panorama status').meta(FLAT_FIELD_V4_1),
   visibility: AssetVisibilitySchema.optional().meta(DEPRECATED_FLAT_FIELD),
   createdBefore: isoDatetimeToDate.optional().describe('Filter by creation date (before)').meta(DEPRECATED_FLAT_FIELD),
   createdAfter: isoDatetimeToDate.optional().describe('Filter by creation date (after)').meta(DEPRECATED_FLAT_FIELD),
@@ -213,6 +220,7 @@ const searchFilterBranchShape = {
   isFavorite: BoolFilterSchema,
   isMotion: BoolFilterSchema,
   isOffline: BoolFilterSchema,
+  isPanorama: BoolFilterSchema,
   isEncoded: BoolFilterSchema,
   hasAlbums: BoolFilterSchema,
   hasPeople: BoolFilterSchema,

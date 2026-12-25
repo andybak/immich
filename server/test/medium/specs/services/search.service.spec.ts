@@ -332,6 +332,32 @@ describe(SearchService.name, () => {
     });
   });
 
+  describe('isPanorama option', () => {
+    it('should filter by panorama in both search shapes', async () => {
+      const { sut, ctx } = setup();
+      const { user } = await ctx.newUser();
+      const { asset: panorama } = await ctx.newAsset({ ownerId: user.id });
+      await ctx.newExif({ assetId: panorama.id, projectionType: 'EQUIRECTANGULAR' });
+      const { asset: insta360 } = await ctx.newAsset({ ownerId: user.id, originalFileName: 'IMG_1.INSP' });
+      await ctx.newExif({ assetId: insta360.id });
+      const { asset: photo } = await ctx.newAsset({ ownerId: user.id });
+      await ctx.newExif({ assetId: photo.id });
+
+      const auth = factory.auth({ user: { id: user.id } });
+      const search = async (dto: Parameters<typeof sut.searchMetadata>[1]) => {
+        const { assets } = await sut.searchMetadata(auth, dto);
+        return assets.items.map(({ id }) => id).sort();
+      };
+
+      const panoramas = [panorama.id, insta360.id].sort();
+      await expect(search({ isPanorama: true, size: 250 })).resolves.toEqual(panoramas);
+      await expect(search({ isPanorama: false, size: 250 })).resolves.toEqual([photo.id]);
+      await expect(search({ filter: { isPanorama: { eq: true } }, size: 250 })).resolves.toEqual(panoramas);
+      await expect(search({ filter: { isPanorama: { eq: false } }, size: 250 })).resolves.toEqual([photo.id]);
+      await expect(search({ isPanorama: true, make: null, size: 250 })).resolves.toEqual(panoramas);
+    });
+  });
+
   describe('new search shape', () => {
     it('should filter by an exif field and return a cursor-less single page', async () => {
       const { sut, ctx } = setup();

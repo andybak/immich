@@ -88,12 +88,7 @@ class SearchManager {
         isFavorite: searchQuery.isFavorite ?? false,
         isNotInAlbum: 'isNotInAlbum' in searchQuery && (searchQuery.isNotInAlbum ?? false),
       },
-      mediaType:
-        searchQuery.type === AssetTypeEnum.Image
-          ? MediaType.Image
-          : searchQuery.type === AssetTypeEnum.Video
-            ? MediaType.Video
-            : MediaType.All,
+      mediaType: this.#toMediaType(searchQuery),
       rating: searchQuery.rating,
     };
   }
@@ -133,8 +128,22 @@ class SearchManager {
       personIds: this.filter.personIds.size > 0 ? [...this.filter.personIds] : undefined,
       tagIds: this.filter.tagIds === null ? null : this.filter.tagIds.size > 0 ? [...this.filter.tagIds] : undefined,
       type,
+      isPanorama: this.filter.mediaType === MediaType.Panorama || undefined,
       rating: this.filter.rating,
     };
+  }
+
+  #toMediaType({ type, isPanorama }: MetadataSearchDto | SmartSearchDto) {
+    if (isPanorama) {
+      return MediaType.Panorama;
+    }
+    if (type === AssetTypeEnum.Image) {
+      return MediaType.Image;
+    }
+    if (type === AssetTypeEnum.Video) {
+      return MediaType.Video;
+    }
+    return MediaType.All;
   }
 
   #withNullAsEmptyString<T>(value: T | null) {
